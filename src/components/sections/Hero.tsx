@@ -49,10 +49,10 @@ export default function Hero() {
           Cuidado capilar com avaliação individual, técnica precisa e acompanhamento próximo, em Vitória da Conquista.
         </motion.p>
         <motion.div className="mt-9 flex flex-wrap gap-x-4 gap-y-3.5" {...fade(1.15)}>
-          <Button href={waLink()} arrow>
+          <Button href={waLink()} arrow magnetic={false}>
             Agendar minha avaliação
           </Button>
-          <Button href="#clinica" variant="line">
+          <Button href="#clinica" variant="line" magnetic={false}>
             Conhecer a clínica
           </Button>
         </motion.div>
