@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { testimonials } from "@/data/content";
 import { EASE } from "@/lib/motion";
 import SplitText from "@/components/ui/SplitText";
 import Reveal from "@/components/ui/Reveal";
-import Magnetic from "@/components/ui/Magnetic";
 import { Arrow, QuoteMark } from "@/components/ui/Icons";
 
 const AUTOPLAY_MS = 8000;
@@ -30,13 +30,21 @@ function Accent({ text }: { text: string }) {
 export default function Testimonials() {
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
+  // vídeo tocando: o carrossel não troca sozinho
+  const [playing, setPlaying] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { amount: 0.35 });
   const reduced = useReducedMotion();
   const total = testimonials.length;
-  const go = useCallback((i: number) => setCur((i + total) % total), [total]);
+  const go = useCallback(
+    (i: number) => {
+      setPlaying(false);
+      setCur((i + total) % total);
+    },
+    [total],
+  );
   const t = testimonials[cur];
-  const running = inView && !paused && !reduced;
+  const running = inView && !paused && !reduced && !playing;
 
   useEffect(() => {
     if (!running) return;
@@ -74,34 +82,52 @@ export default function Testimonials() {
                 key={cur}
                 aria-roledescription="slide"
                 aria-label={`${cur + 1} de ${total}`}
-                className="grid items-center gap-10 [grid-area:1/1] min-[900px]:grid-cols-[minmax(280px,400px)_1fr] min-[900px]:gap-x-[clamp(3rem,7vw,7rem)]"
+                className="grid items-center gap-10 [grid-area:1/1] min-[900px]:grid-cols-[minmax(260px,360px)_1fr] min-[900px]:gap-x-[clamp(3rem,7vw,7rem)]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.6, ease: EASE }}
               >
-                {/* CONFIRMAR COM CLIENTE: thumbnail e link do vídeo */}
-                <motion.a
-                  href={t.video}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-media
-                  aria-label={`Assistir ao depoimento de ${t.name} no Instagram`}
-                  className="gold-border group relative block aspect-[4/5] w-full max-w-[420px] overflow-hidden rounded-[4px]"
+                <motion.div
+                  className="gold-border group relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-[10px] bg-preto min-[900px]:mx-0"
                   initial={reduced ? false : { y: 18, scale: 0.98 }}
                   animate={{ y: 0, scale: 1 }}
                   transition={{ duration: 1.2, ease: EASE }}
                 >
-                  <div className="ph-img !content-end !justify-start !justify-items-start gap-2 p-6 text-left transition-transform duration-1000 ease-lux group-hover:scale-[1.04]">
-                    <span className="ph-k">Vídeo do depoimento</span>
-                    <span className="ph-v">{t.name}</span>
-                  </div>
-                  <span className="pulse-ring absolute left-1/2 top-1/2 z-[3] grid h-[78px] w-[78px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-[0_14px_40px_-10px_rgba(233,207,140,.5),inset_0_1px_0_rgba(255,250,230,.6)] transition-transform duration-500 [background:var(--ouro-grad)] [background-size:200%_auto] group-hover:scale-110">
-                    <svg viewBox="0 0 24 24" className="ml-1 h-[22px] w-[22px] fill-preto" aria-hidden>
-                      <path d="M6 3.5 L20 12 L6 20.5 Z" />
-                    </svg>
-                  </span>
-                </motion.a>
+                  {playing ? (
+                    <video
+                      src={t.video}
+                      poster={t.poster}
+                      controls
+                      autoPlay
+                      playsInline
+                      onEnded={() => setPlaying(false)}
+                      className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
+                    >
+                      Seu navegador não reproduz vídeos.
+                    </video>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPlaying(true)}
+                      aria-label={`Assistir ao depoimento de ${t.name}`}
+                      className="absolute inset-0 block h-full w-full"
+                    >
+                      <Image
+                        src={t.poster}
+                        alt={`${t.name}, paciente da Encorpe, gravando o depoimento na clínica`}
+                        fill
+                        sizes="(min-width: 900px) 360px, 90vw"
+                        className="object-cover transition-[scale] duration-1000 ease-lux group-hover:scale-[1.04]"
+                      />
+                      <span className="pulse-ring absolute left-1/2 top-1/2 z-[3] grid h-[78px] w-[78px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-[0_14px_40px_-10px_rgba(233,207,140,.5),inset_0_1px_0_rgba(255,250,230,.6)] transition-transform duration-500 [background:var(--ouro-grad)] [background-size:200%_auto] group-hover:scale-110">
+                        <svg viewBox="0 0 24 24" className="ml-1 h-[22px] w-[22px] fill-preto" aria-hidden>
+                          <path d="M6 3.5 L20 12 L6 20.5 Z" />
+                        </svg>
+                      </span>
+                    </button>
+                  )}
+                </motion.div>
 
                 <motion.blockquote
                   initial={reduced ? false : { y: 24, filter: "blur(4px)" }}
@@ -124,16 +150,14 @@ export default function Testimonials() {
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center gap-6 min-[900px]:pl-[calc(min(400px,100%)+clamp(3rem,7vw,7rem))]">
+          <div className="flex items-center gap-6 min-[900px]:pl-[calc(min(360px,100%)+clamp(3rem,7vw,7rem))]">
             {[
               { label: "Depoimento anterior", left: true, fn: () => go(cur - 1) },
               { label: "Próximo depoimento", left: false, fn: () => go(cur + 1) },
             ].map((b) => (
-              <Magnetic key={b.label}>
-                <button type="button" onClick={b.fn} aria-label={b.label} className="gold-border grid h-14 w-14 place-items-center rounded-full text-ouro-claro">
+              <button key={b.label} type="button" onClick={b.fn} aria-label={b.label} className="gold-border grid h-14 w-14 place-items-center rounded-full text-ouro-claro">
                   <Arrow left={b.left} className="h-5 w-5" />
                 </button>
-              </Magnetic>
             ))}
             <span aria-hidden className="min-w-[5.5ch] font-title text-[1.05rem] font-extralight tracking-[0.12em] text-ivory/70">
               <b className="font-light text-ouro-claro">{pad(cur + 1)}</b> / {pad(total)}
@@ -149,6 +173,10 @@ export default function Testimonials() {
             </span>
           </div>
         </div>
+
+        <p className="mt-12 text-[0.78rem] text-ivory/45">
+          Depoimentos reais, publicados com autorização dos pacientes. Os resultados variam de pessoa para pessoa.
+        </p>
       </div>
     </section>
   );

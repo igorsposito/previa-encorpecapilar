@@ -97,7 +97,7 @@ export default function Header() {
           </nav>
 
           <div className="hidden desk:block">
-            <Button href={waLink()} size="sm" magnetic={false}>
+            <Button href={waLink()} size="sm">
               Agendar avaliação
             </Button>
           </div>

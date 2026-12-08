@@ -1,4 +1,3 @@
-import Magnetic from "./Magnetic";
 import { Arrow } from "./Icons";
 
 type Props = {
@@ -8,13 +7,12 @@ type Props = {
   size?: "sm" | "md" | "lg";
   arrow?: boolean;
   icon?: React.ReactNode;
-  magnetic?: boolean;
   className?: string;
   external?: boolean;
 };
 
 /** Botão primário (ouro metalizado com reflexo) ou secundário (borda dourada). */
-export default function Button({ href, children, variant = "gold", size = "md", arrow, icon, magnetic = true, className = "", external }: Props) {
+export default function Button({ href, children, variant = "gold", size = "md", arrow, icon, className = "", external }: Props) {
   const isExternal = external ?? href.startsWith("http");
   const cls = `btn ${variant === "gold" ? "btn-gold" : "btn-line gold-border"} ${size === "sm" ? "btn-sm" : size === "lg" ? "btn-lg" : ""} ${className}`;
   const el = (
@@ -24,5 +22,5 @@ export default function Button({ href, children, variant = "gold", size = "md", 
       {arrow && <Arrow className="arrow" />}
     </a>
   );
-  return magnetic ? <Magnetic>{el}</Magnetic> : el;
+  return el;
 }

@@ -82,7 +82,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
           </a>
         </div>
         <div>
-          <Button href={waLink()} magnetic={false}>
+          <Button href={waLink()}>
             Agendar avaliação
           </Button>
         </div>

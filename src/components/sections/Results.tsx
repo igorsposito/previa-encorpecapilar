@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { cases } from "@/data/content";
 import SplitText from "@/components/ui/SplitText";
 import Reveal from "@/components/ui/Reveal";
@@ -9,6 +12,8 @@ import BeforeAfter from "@/components/ui/BeforeAfter";
 export default function Results() {
   const [idx, setIdx] = useState(0);
   const c = cases[idx];
+  // montagem pronta (imagem fixa) até chegarem as fotos separadas de antes e depois
+  const montage = cases.some((k) => k.montage);
 
   return (
     <section id="resultados" className="bg-stone py-sec">
@@ -17,7 +22,7 @@ export default function Results() {
           <SplitText text="Naturalidade que se *percebe* nos detalhes." className="title" />
           <Reveal className="mt-6">
             <p className="lead">
-              Arraste para comparar. Cada caso é planejado de forma individual, respeitando as características dos fios, o formato do rosto e a área doadora de
+              {montage ? "" : "Arraste para comparar. "}Cada caso é planejado de forma individual, respeitando as características dos fios, o formato do rosto e a área doadora de
               cada paciente.
             </p>
           </Reveal>
@@ -44,9 +49,30 @@ export default function Results() {
         </div>
 
         {/* CONFIRMAR COM CLIENTE: fotos de antes e depois autorizadas (src/data/content.ts) */}
-        <Photo className="w-full">
-          <BeforeAfter before={c.before} after={c.after} region={c.region} resetKey={c.label} />
-        </Photo>
+        {montage ? (
+          <Photo className="aspect-square w-full" frame="right">
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={c.label}
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.9, ease: EASE }}
+              >
+                {c.montage ? (
+                  <Image src={c.montage} alt={c.montageAlt ?? c.region} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+                ) : (
+                  <BeforeAfter before={c.before} after={c.after} region={c.region} resetKey={c.label} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </Photo>
+        ) : (
+          <Photo className="w-full">
+            <BeforeAfter before={c.before} after={c.after} region={c.region} resetKey={c.label} />
+          </Photo>
+        )}
       </div>
     </section>
   );

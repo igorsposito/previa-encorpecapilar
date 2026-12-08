@@ -71,7 +71,7 @@ export default function Contact() {
 
   return (
     <section id="contato" className="bg-stone-2 py-sec">
-      <div className="container-lux grid gap-14 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-x-24">
+      <div className="container-lux grid gap-14 lg:grid-cols-[.7fr_1.3fr] lg:items-center lg:gap-x-16">
         <div>
           <SplitText text="Venha nos *conhecer.*" className="title title-md" />
           <ul className="mt-10">
@@ -89,16 +89,27 @@ export default function Contact() {
           </ul>
         </div>
 
-        <Photo frame="left" className="aspect-[4/3.6] w-full">
-          <iframe
-            title={`Mapa: ${site.name}, ${address.street}, ${address.district}, ${address.city}, ${address.state}`}
-            src={mapsEmbedUrl}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full border-0 bg-pedra-3 [filter:grayscale(1)_sepia(.42)_contrast(1.02)_brightness(.97)_saturate(1.15)]"
+        <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-[.8fr_1.2fr] sm:gap-6">
+          <Photo
+            src="/img/fachada.webp"
+            alt="Fachada da Encorpe Estética Capilar, com o letreiro na parede de mármore claro, na Rua Siqueira Campos"
+            objectPosition="50% 38%"
+            frame="left"
+            parallax={0.6}
+            sizes="(min-width: 1024px) 24vw, (min-width: 640px) 38vw, 100vw"
+            className="aspect-[4/5] w-full sm:aspect-[3/4.8]"
           />
-        </Photo>
+          <Photo frame="right" className="aspect-square w-full sm:aspect-auto sm:h-full">
+            <iframe
+              title={`Mapa: ${site.name}, ${address.street}, ${address.district}, ${address.city}, ${address.state}`}
+              src={mapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0 bg-pedra-3 [filter:grayscale(1)_sepia(.1)_contrast(1.03)_brightness(1.02)]"
+            />
+          </Photo>
+        </div>
       </div>
     </section>
   );
