@@ -1,12 +1,13 @@
 "use client";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, useInView } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { useEffect, useRef, useState } from "react";
 
 /** Contador que anima ao entrar na tela. */
 export default function Counter({ to, duration = 2.4, className }: { to: number; duration?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const fmt = (v: number) => Math.round(v).toLocaleString("pt-BR");
   const [val, setVal] = useState(fmt(0));
 

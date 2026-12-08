@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { nav } from "@/config/site";
 import { waLink } from "@/lib/whatsapp";
 import { useIntroDone } from "@/lib/intro";
@@ -17,7 +18,7 @@ export default function Header() {
   const [active, setActive] = useState("#inicio");
   const lastY = useRef(0);
   const intro = useIntroDone();
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
 
   useEffect(() => {
     const on = () => {
@@ -55,7 +56,7 @@ export default function Header() {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-50 text-ivory"
-        initial={reduced ? false : { opacity: 0, y: -24 }}
+        initial={{ opacity: 0, y: -24 }}
         animate={intro || reduced ? { opacity: 1, y: hidden && !open ? "-100%" : "0%" } : undefined}
         transition={{ duration: hidden ? 0.7 : 1.1, ease: EASE }}
       >

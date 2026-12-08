@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { journey } from "@/data/content";
 import SplitText from "@/components/ui/SplitText";
 import Reveal from "@/components/ui/Reveal";
@@ -25,14 +26,18 @@ export default function Journey() {
   const section = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const desktop = useDesktop();
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const n = journey.length;
 
   const { scrollYProgress: pinP } = useScroll({ target: section, offset: ["start start", "end end"] });
   const { scrollYProgress: listP } = useScroll({ target: list, offset: ["start 0.72", "end 0.55"] });
   const progress = desktop ? pinP : listP;
   const fill = useSpring(progress, { stiffness: 90, damping: 24, mass: 0.4 });
-  const [active, setActive] = useState(reduced ? n - 1 : 0);
+  const [active, setActive] = useState(0);
+  // com "reduzir movimento", todas as etapas já aparecem acesas
+  useEffect(() => {
+    if (reduced) setActive(n - 1);
+  }, [reduced, n]);
 
   useMotionValueEvent(progress, "change", (v) => {
     if (reduced) return;

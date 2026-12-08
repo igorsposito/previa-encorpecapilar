@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, useInView } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import Placeholder from "./Placeholder";
 
 type Props = { before?: string; after?: string; region: string; resetKey?: string };
@@ -12,7 +13,7 @@ export default function BeforeAfter({ before, after, region, resetKey }: Props) 
   const [pos, setPos] = useState(50);
   const dragging = useRef(false);
   const inView = useInView(ref, { once: true, margin: "0px 0px -30% 0px" });
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const hint = useRef<ReturnType<typeof animate> | null>(null);
 
   // dica de arraste ao entrar na tela

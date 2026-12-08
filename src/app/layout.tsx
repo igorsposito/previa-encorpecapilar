@@ -6,6 +6,7 @@ import { clinicSchema } from "@/lib/schema";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import Preloader from "@/components/layout/Preloader";
 import GoldDefs from "@/components/ui/GoldDefs";
+import MotionProvider from "@/components/layout/MotionProvider";
 import "./globals.css";
 
 const jost = Jost({
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoldDefs />
         <SmoothScroll />
         <Preloader />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Analytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicSchema()) }} />
       </body>

@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { testimonials } from "@/data/content";
 import { EASE } from "@/lib/motion";
 import SplitText from "@/components/ui/SplitText";
@@ -34,7 +35,7 @@ export default function Testimonials() {
   const [playing, setPlaying] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { amount: 0.35 });
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const total = testimonials.length;
   const go = useCallback(
     (i: number) => {
@@ -90,7 +91,7 @@ export default function Testimonials() {
               >
                 <motion.div
                   className="gold-border group relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-[10px] bg-preto min-[900px]:mx-0"
-                  initial={reduced ? false : { y: 18, scale: 0.98 }}
+                  initial={{ y: 18, scale: 0.98 }}
                   animate={{ y: 0, scale: 1 }}
                   transition={{ duration: 1.2, ease: EASE }}
                 >
@@ -130,7 +131,7 @@ export default function Testimonials() {
                 </motion.div>
 
                 <motion.blockquote
-                  initial={reduced ? false : { y: 24, filter: "blur(4px)" }}
+                  initial={{ y: 24, filter: "blur(4px)" }}
                   animate={{ y: 0, filter: "blur(0px)" }}
                   transition={{ duration: 1.1, ease: EASE, delay: 0.1 }}
                 >

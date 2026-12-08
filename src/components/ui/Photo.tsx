@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { EASE, EASE_IO } from "@/lib/motion";
 
 type Props = {
@@ -38,7 +39,7 @@ export default function Photo({
   children,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [`${-6 * parallax}%`, `${6 * parallax}%`]);
   const radius = shape === "arch" ? "arch" : "rounded-[10px]";
@@ -50,16 +51,16 @@ export default function Photo({
     >
       <motion.div
         className="relative h-full overflow-hidden rounded-[inherit] bg-preto-3"
-        initial={reduced ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+        initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
         whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
         viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-        transition={{ duration: 1.6, ease: EASE_IO }}
+        transition={reduced ? { duration: 0.01 } : { duration: 1.6, ease: EASE_IO }}
       >
         {src ? (
           <motion.div className={`absolute inset-x-0 ${parallax ? "-inset-y-[9%]" : "inset-y-0"}`} style={reduced || !parallax ? undefined : { y }}>
             <motion.div
               className="relative h-full w-full"
-              initial={reduced ? false : { scale: 1.25 }}
+              initial={{ scale: 1.25 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true, margin: "0px 0px -12% 0px" }}
               transition={{ duration: 2, ease: EASE, delay: 0.2 }}

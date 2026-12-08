@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 
 const PATHS = {
   a: ["M-10 86 C 220 30, 420 118, 720 64 S 1180 8, 1450 52", "M-10 96 C 260 52, 460 120, 760 76 S 1220 26, 1450 66"],
@@ -10,7 +11,7 @@ const PATHS = {
 /** "Fios": linhas curvas douradas, como fios de cabelo, que se desenham no scroll. Usado como divisor entre seções. */
 export default function Fio({ variant = "a" }: { variant?: keyof typeof PATHS }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.95", "start 0.35"] });
   const spring = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.4 });
   const length = useTransform(spring, (v) => (reduced ? 1 : Math.min(1, Math.max(0.001, v))));

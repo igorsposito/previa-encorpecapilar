@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { useIntroDone } from "@/lib/intro";
 import { EASE } from "@/lib/motion";
 import { waLink } from "@/lib/whatsapp";
@@ -9,11 +10,12 @@ import Button from "@/components/ui/Button";
 
 export default function Hero() {
   const play = useIntroDone();
-  const reduced = useReducedMotion();
-  const fade = (delay: number) =>
-    reduced
-      ? {}
-      : { initial: { opacity: 0, y: 24 }, animate: play ? { opacity: 1, y: 0 } : undefined, transition: { duration: 1.2, ease: EASE, delay } };
+  const reduced = useReducedMotionSafe();
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: play ? { opacity: 1, y: 0 } : undefined,
+    transition: reduced ? { duration: 0.4 } : { duration: 1.2, ease: EASE, delay },
+  });
 
   return (
     <section id="inicio" aria-label="Apresentação" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-preto text-ivory desk:justify-center">

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/reduced";
 import { EASE } from "@/lib/motion";
 
 type Props = {
@@ -19,7 +20,7 @@ type Props = {
 
 /** Reveal de texto: fade + subida + leve blur, palavra a palavra ou letra a letra. */
 export default function SplitText({ text, className, as = "h2", delay = 0, stagger, mode = "words", trigger = "view", play = true }: Props) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionSafe();
   const Tag = motion[as];
   const st = stagger ?? (mode === "chars" ? 0.022 : 0.06);
   let idx = 0;
@@ -30,12 +31,12 @@ export default function SplitText({ text, className, as = "h2", delay = 0, stagg
       opacity: 1,
       y: 0,
       filter: "blur(0px)",
-      transition: { duration: mode === "chars" ? 1.3 : 1.3, ease: EASE, delay: delay + i * st },
+      // com "reduzir movimento": tudo junto, num fade rápido
+      transition: reduced ? { duration: 0.4 } : { duration: 1.3, ease: EASE, delay: delay + i * st },
     }),
   };
-  const anim = reduced
-    ? {}
-    : trigger === "mount"
+  const anim =
+    trigger === "mount"
       ? { initial: "hidden", animate: play ? "show" : "hidden" }
       : { initial: "hidden", whileInView: "show", viewport: { once: true, margin: "0px 0px -12% 0px" } };
 
@@ -66,7 +67,7 @@ export default function SplitText({ text, className, as = "h2", delay = 0, stagg
                     <Fragment key={wi}>
                       <span className="inline-block whitespace-nowrap">
                         {word.split("").map((c, ci) => (
-                          <motion.span key={ci} className="inline-block will-change-transform" variants={reduced ? undefined : variants} custom={idx++}>
+                          <motion.span key={ci} className="inline-block will-change-transform" variants={variants} custom={idx++}>
                             {c}
                           </motion.span>
                         ))}
@@ -81,7 +82,7 @@ export default function SplitText({ text, className, as = "h2", delay = 0, stagg
                   <Fragment key={wi}>
                     <motion.span
                       className={`inline-block will-change-transform ${accent ? "hl" : ""}`}
-                      variants={reduced ? undefined : variants}
+                      variants={variants}
                       custom={i}
                     >
                       {word}
