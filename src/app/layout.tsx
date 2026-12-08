@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Jost, Manrope } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/config/site";
 import { clinicSchema } from "@/lib/schema";
 import SmoothScroll from "@/components/layout/SmoothScroll";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <Preloader />
         {children}
+        <Analytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicSchema()) }} />
       </body>
     </html>
